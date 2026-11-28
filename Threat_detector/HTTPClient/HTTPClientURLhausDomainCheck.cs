@@ -7,22 +7,24 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using Threat_detector.DataModelJson;
+using Threat_detector.DataModelJsonAppSettings.DomainsCheck;
+using Threat_detector.Extensions;
 using Threat_detector.JsonSettingsMap;
 
 namespace Threat_detector.HTTPClient
 {
-    public class HttpClientVirusTotalURL
+    public class HTTPClientURLhausDomainCheck
     {
-        private readonly ILogger<HttpClientVirusTotalURL> _logger;
+        private readonly ILogger<HTTPClientURLhausDomainCheck> _logger;
 
-        public HttpClientVirusTotalURL(ILogger<HttpClientVirusTotalURL> logger) => _logger = logger;
+        public HTTPClientURLhausDomainCheck(ILogger<HTTPClientURLhausDomainCheck> logger) =>
+            _logger = logger;
 
-        public void Client_HTTP_VirusTotal_Url_Check(IServiceCollection serviceDescriptors)
+        public void Client_HTTP_URLhaus_Domain_Check(IServiceCollection serviceDescriptors)
         {
             try
             {
-                var clientHttp = serviceDescriptors.AddHttpClient("Client_HTTP_VirusTotal_Url_Check", async client =>
+                var clientHttp = serviceDescriptors.AddHttpClient("Client_HTTP_URLhaus_Domain_Check", async client =>
                 {
                     client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
                     client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("zip, deflate, br");
@@ -30,31 +32,25 @@ namespace Threat_detector.HTTPClient
 
                     client.Timeout = Timeout.InfiniteTimeSpan;
 
+                    App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
+                    string url = app.Configuration.URLhausURL.CheckedDomain.Domain.Url;
+
+                    client.BaseAddress = new Uri(url.FormatedString());
+
                     client.DefaultRequestVersion = HttpVersion.Version20;
                     client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
-
-                    App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
-                    string uri = app.VirusTotalUrl.CheckedDomain.Domain;
-                    client.BaseAddress = new Uri(uri);
-                })
-                .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
+                }).
+                AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
                     TimeSpan.FromSeconds(30),
                     Polly.Timeout.TimeoutStrategy.Pessimistic,
                     onTimeoutAsync: (context, timespan, task) =>
                     {
-                        _logger.LogWarning($"Таймаут запроса к Google после {timespan}");
+                        _logger.LogWarning($"Таймаут запроса к URLhaus после {timespan}");
                         return Task.CompletedTask;
-                    }))
-                .AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(3, retrycount =>
-                TimeSpan.FromSeconds(Math.Pow(2, retrycount)) +
-                TimeSpan.FromMilliseconds(Random.Shared.Next(0, 100)),
-                onRetry: async (outcome, timespan, retrycount, context) =>
-                {
-                    _logger.LogWarning($"Повтор запроса к Google #{retrycount} через {timespan}");
-                }))
-                .AddTransientHttpErrorPolicy(polly => polly.CircuitBreakerAsync(
+                    })).
+                AddTransientHttpErrorPolicy(polly => polly.CircuitBreakerAsync(
                     handledEventsAllowedBeforeBreaking: 5,
-                    durationOfBreak: TimeSpan.FromSeconds(30),
+                    durationOfBreak: TimeSpan.FromSeconds(60),
                     onBreak: (outcome, timespan) =>
                     {
                         _logger.LogWarning($"Circuit открыт на {timespan}");
@@ -66,28 +62,37 @@ namespace Threat_detector.HTTPClient
                     onReset: () =>
                     {
                         _logger.LogWarning("Circuit reset");
-                    }))
-                .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
+                    })).
+                AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(3, retrycount =>
+                TimeSpan.FromSeconds(Math.Pow(2, retrycount)) +
+                TimeSpan.FromMilliseconds(0, 100),
+                onRetryAsync: async (outcome, timespan, retrycount, cpntext) =>
+                {
+                    _logger.LogWarning($"Повтор запроса к MetaDefender #{retrycount} через {timespan}");
+                    await Task.CompletedTask;
+                })).
+                AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
                     TimeSpan.FromSeconds(20),
                     Polly.Timeout.TimeoutStrategy.Pessimistic,
                     onTimeoutAsync: (context, timespan, task) =>
                     {
-                        _logger.LogWarning($"Таймаут запроса к Google после {timespan}");
+                        _logger.LogWarning($"Таймаут запроса к URLhaus после {timespan}");
                         return Task.CompletedTask;
-                    }))
-                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler()
+                    })).
+                ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
                 {
                     EnableMultipleHttp2Connections = true,
 
-                    PooledConnectionLifetime = TimeSpan.FromMinutes(15),
                     PooledConnectionIdleTimeout = TimeSpan.FromMinutes(10),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(15),
 
-                    AutomaticDecompression = DecompressionMethods.Brotli | DecompressionMethods.Deflate | DecompressionMethods.GZip,
+                    AutomaticDecompression = DecompressionMethods.Deflate | DecompressionMethods.GZip | DecompressionMethods.Brotli,
 
                     UseCookies = false,
+                    UseProxy = false,
+
                     AllowAutoRedirect = true,
-                    
-                    MaxAutomaticRedirections = 15,
+                    MaxAutomaticRedirections = 10,
                     MaxConnectionsPerServer = 10
                 });
             }

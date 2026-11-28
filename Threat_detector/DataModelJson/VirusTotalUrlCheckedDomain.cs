@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,8 @@ namespace Threat_detector.DataModelJson
 {
     public class VirusTotalUrlCheckedDomain
     {
-        [JsonPropertyName("domain")]
-        public string Domain { get; set; }
+        [JsonPropertyName("VirsuTotal_Url_CheckedDomain")]
+        public VirusTotalDomain Domain { get; set; }
     }
 }
+

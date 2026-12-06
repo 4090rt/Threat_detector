@@ -7,7 +7,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using Threat_detector.DataModelJsonAppSettings.DomainsCheck;
+using Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck;
 using Threat_detector.JsonSettingsMap;
 
 namespace Threat_detector.HTTPClient
@@ -30,12 +30,16 @@ namespace Threat_detector.HTTPClient
 
                     client.Timeout = Timeout.InfiniteTimeSpan;
 
-                    client.DefaultRequestVersion = HttpVersion.Version20;
-                    client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
-
                     App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
                     string uri = app.Configuration.VirusTotalUrl.CheckedDomain.Domain.Url;
+                    string key = app.Configuration.VirusTotalUrl.CheckedDomain.Domain.AuthKey;
                     client.BaseAddress = new Uri(uri);
+
+                    if (!string.IsNullOrEmpty(key))
+                        client.DefaultRequestHeaders.Add("x-apikey", key);
+
+                    client.DefaultRequestVersion = HttpVersion.Version20;
+                    client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
                 })
                 .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
                     TimeSpan.FromSeconds(30),
@@ -94,7 +98,7 @@ namespace Threat_detector.HTTPClient
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message + ex.StackTrace);
+                _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
             }
         }
     }

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
-using Threat_detector.DataModelJsonAppSettings.DomainsCheck;
+using Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck;
 using Threat_detector.JsonSettingsMap;
 
 namespace Threat_detector.HTTPClient
@@ -33,7 +33,11 @@ namespace Threat_detector.HTTPClient
 
                     App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
                     string url = app.Configuration.MetaDefenderURL.CheckedDomain.Domain.Url;
+                    string key = app.Configuration.MetaDefenderURL.CheckedDomain.Domain.AuthKey;
                     client.BaseAddress = new Uri(url);
+
+                    if (!string.IsNullOrEmpty(key))
+                        client.DefaultRequestHeaders.Add("apikey", key);
 
                     client.DefaultRequestVersion = HttpVersion.Version20;
                     client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
@@ -95,7 +99,7 @@ namespace Threat_detector.HTTPClient
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message + ex.StackTrace);
+                _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
             }
         }
     }

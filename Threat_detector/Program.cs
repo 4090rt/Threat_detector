@@ -1,10 +1,22 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Threat_detector.DataModelJsonLoggingSettings;
-using Threat_detector.JsonSettingsMap;
 using Threat_detector;
+using Threat_detector.ConsoleOutput;
+using Threat_detector.ControllersProgram.StartDomainCheck;
+using Threat_detector.DataBase.CreateTables.CreateTableMetaDefender;
+using Threat_detector.DataBase.CreateTables.CreateTablesURLHaus;
+using Threat_detector.DataBase.CreateTables.CreateTablesVirusTotal;
+using Threat_detector.DataBase.CreateTables.GeneralSourceTablesCreate;
+using Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables;
+using Threat_detector.DataBase.SelectRequest.ContainsRequest;
+using Threat_detector.DatammModel.DataModelJsonLoggingSettings;
 using Threat_detector.Extensions;
 using Threat_detector.HTTPClient;
+using Threat_detector.HTTPGetRequest.MetaDefender;
+using Threat_detector.HTTPGetRequest.VirusTotal;
+using Threat_detector.HTTPPostRequest.URLhaus;
+using Threat_detector.JsonSettingsMap;
+using Threat_detector.Parsers.ParseDomainRequest;
 
 class Program
 {
@@ -33,7 +45,87 @@ class Program
         new HTTPClientMetaDefenderDomainCheck(loggerFactory.CreateLogger<HTTPClientMetaDefenderDomainCheck>()).Client_HTTP_MetaDefender_Domain_Check(servise);
         new HTTPClientURLhausDomainCheck(loggerFactory.CreateLogger<HTTPClientURLhausDomainCheck>()).Client_HTTP_URLhaus_Domain_Check(servise);
         //Registration JsonParsers
+        servise.AddTransient<ParseVirsutTotalDomain>();
+        servise.AddTransient<ParseMetaDefenderDomain>();
+        servise.AddTransient<ParseUrlhausDomain>();
 
         //RegistrationHttpRequest
+        servise.AddTransient<MT_DomainsGet>();
+        servise.AddTransient<VT_DomainsGet>();
+        servise.AddTransient<UH_DomainPost>();
+
+        //ControllersProgram
+        servise.AddTransient<CheckDomain>();
+        servise.AddTransient<DomainConsoleWriter>();
+
+        //DataBase CreateTables
+        servise.AddScoped<CreateTableMetaDefenderDomain>();
+        servise.AddScoped<CreateTableVirusTotalDomains>();
+        servise.AddScoped<CreateTableURLHausDomains>();
+
+        //DataBase CreateGeneralTables
+        servise.AddScoped<CrateDomainGeneral>();
+        servise.AddScoped<InsertDomainGeneral>();
+        servise.AddScoped<ContainsDomains>();
+
+        var serviceProvider = servise.BuildServiceProvider();
+
+        var chekeddomaindserivce = serviceProvider.GetRequiredService<CheckDomain>();
+        var consoleWriter = serviceProvider.GetRequiredService<DomainConsoleWriter>();
+        var testDomain = serviceProvider.GetRequiredService<ContainsDomains>();
+
+        try
+        {
+            var cts = new CancellationTokenSource();
+
+            _ = Task.Run(async () =>
+            {
+                while (!cts.Token.IsCancellationRequested)
+                {
+                    string? input = await Console.In.ReadLineAsync().ConfigureAwait(false);
+                    var stringnormalize = input.FormatedString();
+
+                    if (stringnormalize == "/exit")
+                    {
+                        cts.Cancel();
+                    }
+                    else if (stringnormalize == "/domain")
+                    {
+                        var parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                        if (parts.Length >= 2)
+                        { 
+                            string domain = parts[1];
+
+                            var resultTest = await testDomain.SelectMethod(domain, cts.Token).ConfigureAwait(false);
+
+                            Console.WriteLine($"Результа проверки данного домена уже есть в базе данных. Проверить еще раз? (y/n)");
+
+                            string key = await Console.In.ReadLineAsync().ConfigureAwait(false);
+
+                            if (key == "y")
+                            {
+                                var result = await chekeddomaindserivce.CheckDomainAsync(domain, cts.Token).ConfigureAwait(false);
+                                consoleWriter.PrintAllSources(result);
+                            }
+                            else if (key == "n")
+                            { 
+                                
+                            }
+
+                        }
+                        else
+                        {
+                            _logger.LogWarning("⚠️ Укажите домен после команды: /domain example.com");
+                        }
+                    }
+                }
+
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
+        }   
     }
 }

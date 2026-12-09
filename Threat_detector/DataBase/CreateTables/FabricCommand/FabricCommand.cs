@@ -163,7 +163,7 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "@RdapDelegationSigned," +
                 "@RdapZoneSigned," +
                 "@RdapMaxSigLife," +
-                "@RdapNameservers)";
+                "@RdapNameservers) SELECT last_insert_rowid();";
             return command;
         }
     }
@@ -205,7 +205,7 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "@WhoisRegCreateDate, @WhoisRegExpireDate, @WhoisRegUpdateDate," +
                 "@WhoisRegistrantOrganization, @WhoisRegistrantName, @WhoisRegistrantStreet," +
                 "@WhoisRegistrantCity, @WhoisRegistrantState, @WhoisRegistrantPostalCode," +
-                "@WhoisRegistrantCountry, @WhoisRegistrantEmail, @WhoisRegistrantPhone)";
+                "@WhoisRegistrantCountry, @WhoisRegistrantEmail, @WhoisRegistrantPhone) SELECT last_insert_rowid();";
 
             return command;
         }
@@ -235,7 +235,7 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "@Surbl," +
                 "@Urls," +
                 "@Threats," +
-                "@Tags)";
+                "@Tags) SELECT last_insert_rowid();";
 
             return command;
         }
@@ -272,7 +272,7 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "@DateATC," +
                 "@VirusTotalID," +
                 "@MetaDefenderID," +
-                "@URLHausID)";
+                "@URLHausID) SELECT last_insert_rowid();";
             return command;
         }
     }
@@ -291,6 +291,71 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
         public string CommandM()
         {
             const string command = "SELECT * FROM DomainGeneral WHERE DomainName = @DomainName";
+            return command;
+        }
+    }
+
+    public class SelectDomainVF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM DomainChecks_VirusTotal WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class SelectDomainMF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM DomainChecks_MetaDefender WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class SelectDomainUF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM DomainChecks_URLhaus WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class CreateMainF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "CREATE TABLE IF NOT EXISTS MainTable(" +
+                "Id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "Operation_type TEXT NOT NULL," +
+                "object_value TEXT NOT NULL," +
+                "DateATC TEXT NOT NULL," +
+                "GeneralDomain INTEGER," +
+                "GeneralURL INTEGER," +
+                "GeneralFile INTEGER," +
+                "FOREIGN KEY (GeneralDomain) REFERENCES DomainGeneral(Id))";
+            return command;
+        }
+    }
+
+    public class InsertMainF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "INSERT INTO MainTable(" +
+                "Operation_type," +
+                "object_value," +
+                "DateATC," +
+                "GeneralDomain," +
+                "GeneralURL," +
+                "GeneralFile) VALUES(" +
+                "@Operation_type," +
+                "@object_value," +
+                "@DateATC," +
+                "@GeneralDomain," +
+                "@GeneralURL," +
+                "@GeneralFile)";
             return command;
         }
     }
@@ -313,6 +378,11 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "insertdomaingeneral" => new InsertDomainGeneralF(),
                 "selectdomains" => new SelectDomainsF(),
                 "containsdomains" => new ContainsDomainsF(),
+                "selectdomainv" => new SelectDomainVF(),
+                "selectdomainm" => new SelectDomainMF(),
+                "selectdomainu" => new SelectDomainUF(),
+                "createmain" => new CreateMainF(),
+                "insertmain" => new InsertMainF(),
                 _ => throw new InvalidOperationException($"Неизвестный нейминг команды: {command}")
             };
         }

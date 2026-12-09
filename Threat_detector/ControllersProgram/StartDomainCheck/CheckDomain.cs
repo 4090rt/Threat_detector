@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Threat_detector.ControllersProgram.DomainCheckSaveControler;
+using Threat_detector.ControllersProgram.MainTableSave;
 using Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables;
 using Threat_detector.DataBase.InsertRequests.InsertRequestMetaDefender;
 using Threat_detector.DataBase.InsertRequests.InsertRequestURLHaus;
@@ -33,12 +34,13 @@ namespace Threat_detector.ControllersProgram.StartDomainCheck
         private readonly InsertVirsutTotalDomain _insertVirsutTotalDomain;
         private readonly InsertURLHausDomain _insertURLHausDomain;
         private readonly SaveDomain _insertDomainGeneral;
+        private readonly SaveMain _saveMain;
 
 
         public CheckDomain(ILogger<CheckDomain> logger, VT_DomainsGet vT_DomainsGet, MT_DomainsGet mT_DomainsGet, UH_DomainPost uH_DomainPost,
         ParseVirsutTotalDomain parseVirsutTotalDomain, ParseMetaDefenderDomain parseMetaDefenderDomain, ParseUrlhausDomain parseUrlhausDomain, 
         InsertMetaDefenderDomain insertMetaDefenderDomain, InsertVirsutTotalDomain insertVirsutTotalDomain, InsertURLHausDomain insertURLHausDomain,
-        SaveDomain insertDomainGeneral)
+        SaveDomain insertDomainGeneral, SaveMain saveMain)
         {
             _logger = logger;
 
@@ -54,6 +56,7 @@ namespace Threat_detector.ControllersProgram.StartDomainCheck
             _insertVirsutTotalDomain = insertVirsutTotalDomain;
             _insertURLHausDomain = insertURLHausDomain;
             _insertDomainGeneral = insertDomainGeneral;
+            _saveMain = saveMain;
         }
 
         public async Task<AllDomainSources> CheckDomainAsync(string domain, CancellationToken cancellationToken)
@@ -94,8 +97,9 @@ namespace Threat_detector.ControllersProgram.StartDomainCheck
                 long? metaDefenderSaveResult = await taskedMetaDefenderSave;
                 long? urlhausSaveResult = await taskedUrlhausSave;
 
-                bool exec = await _insertDomainGeneral.MethodSaveControler(domain, virusTotalSaveResult ?? 0, metaDefenderSaveResult ?? 0, urlhausSaveResult ?? 0, cts.Token).ConfigureAwait(false);
+                long? domaingeneral = await _insertDomainGeneral.MethodSaveControler(domain, virusTotalSaveResult ?? 0, metaDefenderSaveResult ?? 0, urlhausSaveResult ?? 0, cts.Token).ConfigureAwait(false);
 
+                bool exec = await _saveMain.SaveMethod("domain", domain, domaingeneral ?? 0, 0, 0,cts.Token).ConfigureAwait(false);
                 if (exec)
                     _logger.LogInformation("Данные успешно добавлены");
 

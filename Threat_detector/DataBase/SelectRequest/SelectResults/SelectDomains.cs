@@ -28,7 +28,6 @@ namespace Threat_detector.DataBase.SelectRequest.SelectResults
             _dbPath = dbPath;
             _poolSQlite = poolSQlite;
             _factoryClassCommands = factoryClassCommands;
-
         }
 
         public async Task Inithializate()
@@ -69,28 +68,28 @@ namespace Threat_detector.DataBase.SelectRequest.SelectResults
                         };
                         return data;
                     }
-                    return null;
+                    return new DomainData();
                 }
             }
             catch (InvalidOperationException ex)
             {
                 _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
-                return null;
+                return new DomainData();
             }
             catch (TaskCanceledException ex)
             {
                 _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
-                return null;
+                return new DomainData();
             }
             catch (SQLiteException ex)
             {
                 _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
-                return null;
+                return new DomainData();
             }
             catch (Exception ex)
             {
                 _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
-                return null;
+                return new DomainData();
             }
             finally
             {

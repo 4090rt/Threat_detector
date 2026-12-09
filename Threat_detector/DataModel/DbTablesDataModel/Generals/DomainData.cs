@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Threat_detector.DatamModel.DbTablesDataModel.Generals
 {
-    public class DomainData
+    public struct DomainData
     {
         public string? DomainName { get; set; }
         public string? DateATC { get; set; }

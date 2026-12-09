@@ -24,32 +24,33 @@ namespace Threat_detector.ControllersProgram.DomainCheckSaveControler
             _insertDomainGeneral = insertDomainGeneral;
         }
 
-        public async Task<bool> MethodSaveControler(string DomainName, long? idV, long? idM, long? idU, CancellationToken cancellation)
+        public async Task<long?> MethodSaveControler(string DomainName, long? idV, long? idM, long? idU, CancellationToken cancellation)
         {
             try
             {
                 if (string.IsNullOrEmpty(DomainName) && idV == 0 && idM == 0 && idU == 0)
                 {
                     _logger.LogWarning("Invalid domain data provided.");
-                    return false;
+                    return 0;
                 }
 
-                bool result = await _insertDomainGeneral.InsertMethod(DomainName, idV ?? 0, idM ?? 0, idU ?? 0, cancellation).ConfigureAwait(false);
-                if (result)
+                long? result = await _insertDomainGeneral.InsertMethod(DomainName, idV ?? 0, idM ?? 0, idU ?? 0, cancellation).ConfigureAwait(false);
+                long? exec = result > 0 ? result : 0;
+                if (exec == 0)
                 {
-                    return true;
+                    return 0;
                 }
-                return false;
+                return exec;
             }
             catch(TaskCanceledException ex) when(cancellation.IsCancellationRequested)
             {
                 _logger.LogWarning("Operation was canceled.");
-                return false;
+                return 0;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"❌ Исключение: {ex.Message}\n📚 StackTrace: {ex.StackTrace}\n📎 Внутреннее исключение: {ex.InnerException?.Message ?? "Нет"}");
-                return false;
+                return 0;
             }
         }
     }

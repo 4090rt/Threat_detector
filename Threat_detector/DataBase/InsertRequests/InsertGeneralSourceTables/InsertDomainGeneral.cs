@@ -27,12 +27,12 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
             _factoryClassCommands = factoryClassCommands;
         }
 
-        public async Task<bool> InsertMethod(string domainName,long idV, long idM, long idU, CancellationToken cancellation)
+        public async Task<long?> InsertMethod(string domainName,long idV, long idM, long idU, CancellationToken cancellation)
         {
             if (string.IsNullOrEmpty(domainName))
             {
                 _logger.LogError("❌ Пустое значение для domainName");
-                return false;
+                return 0;
             }
 
             SQLiteConnection connection = null;
@@ -53,18 +53,18 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
                     sqlitecommand.Parameters.AddWithValue("@MetaDefenderID", idM);
                     sqlitecommand.Parameters.AddWithValue("@URLHausID", idU);
 
-                    int result = (int)await sqlitecommand.ExecuteScalarAsync().ConfigureAwait(false);
-                    bool exec = result > 0;
+                    long? result = (long)await sqlitecommand.ExecuteScalarAsync().ConfigureAwait(false);
+                    long? exec = result > 0 ? result : 0;
+
+                    if (exec == 0)
+                    {
+                        _logger.LogInformation("Данные успешно добавлены в таблицу DomainGeneral", DateTime.UtcNow.ToString());
+                        return 0;
+                    }
 
                     await sQLiteTransaction.CommitAsync().ConfigureAwait(false);
 
-                    if (exec)
-                    {
-                        _logger.LogInformation("Данные успешно добавлены в таблицу DomainGeneral", DateTime.UtcNow.ToString());
-                        return true;
-                    }
-                    else
-                        return false;
+                    return exec;
                 }
             }
             catch (InvalidOperationException ex)
@@ -74,11 +74,11 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
                     sQLiteTransaction.Connection.State == System.Data.ConnectionState.Open)
                 {
                     await sQLiteTransaction.RollbackAsync().ConfigureAwait(false);
-                    return false;
+                    return 0;
                 }
                 else
                 {
-                    return false;
+                    return 0;
                 }
             }
             catch (TaskCanceledException ex)
@@ -88,11 +88,11 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
                 sQLiteTransaction.Connection.State == System.Data.ConnectionState.Open)
                 {
                     await sQLiteTransaction.RollbackAsync().ConfigureAwait(false);
-                    return false;
+                    return 0;
                 }
                 else
                 {
-                    return false;
+                    return 0;
                 }
             }
             catch (SQLiteException ex)
@@ -102,11 +102,11 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
                 sQLiteTransaction.Connection.State == System.Data.ConnectionState.Open)
                 {
                     await sQLiteTransaction.RollbackAsync().ConfigureAwait(false);
-                    return false;
+                    return 0;
                 }
                 else
                 {
-                    return false;
+                    return 0;
                 }
             }
             catch (Exception ex)
@@ -116,11 +116,11 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
                 sQLiteTransaction.Connection.State == System.Data.ConnectionState.Open)
                 {
                     await sQLiteTransaction.RollbackAsync().ConfigureAwait(false);
-                    return false;
+                    return 0;
                 }
                 else
                 {
-                    return false;
+                    return 0;
                 }
             }
             finally

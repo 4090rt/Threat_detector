@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Threat_detector;
 using Threat_detector.ConsoleOutput;
+using Threat_detector.ControllersProgram.DomainRequestData;
 using Threat_detector.ControllersProgram.StartDomainCheck;
 using Threat_detector.DataBase.CreateTables.CreateTableMetaDefender;
 using Threat_detector.DataBase.CreateTables.CreateTablesURLHaus;
@@ -10,6 +11,7 @@ using Threat_detector.DataBase.CreateTables.GeneralSourceTablesCreate;
 using Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables;
 using Threat_detector.DataBase.SelectRequest.ContainsRequest;
 using Threat_detector.DatammModel.DataModelJsonLoggingSettings;
+using Threat_detector.DatamModel.ParsedData;
 using Threat_detector.Extensions;
 using Threat_detector.HTTPClient;
 using Threat_detector.HTTPGetRequest.MetaDefender;
@@ -67,17 +69,31 @@ class Program
         servise.AddScoped<CrateDomainGeneral>();
         servise.AddScoped<InsertDomainGeneral>();
         servise.AddScoped<ContainsDomains>();
+        servise.AddScoped<ControllerDomainData>();
 
         var serviceProvider = servise.BuildServiceProvider();
+
+        var createVirusTotalTable = serviceProvider.GetRequiredService<CreateTableVirusTotalDomains>();
+        await createVirusTotalTable.CreateTableMethod().ConfigureAwait(false);
+
+        var createMetaDefenderTable = serviceProvider.GetRequiredService<CreateTableMetaDefenderDomain>();
+        await createMetaDefenderTable.CreateTableMethod().ConfigureAwait(false);
+
+        var createUrlhausTable = serviceProvider.GetRequiredService<CreateTableURLHausDomains>();
+        await createUrlhausTable.CreateTableMethod().ConfigureAwait(false);
+
+        var createDomainGeneralTable = serviceProvider.GetRequiredService<CrateDomainGeneral>();
+        await createDomainGeneralTable.CreateTableMethod().ConfigureAwait(false);
 
         var chekeddomaindserivce = serviceProvider.GetRequiredService<CheckDomain>();
         var consoleWriter = serviceProvider.GetRequiredService<DomainConsoleWriter>();
         var testDomain = serviceProvider.GetRequiredService<ContainsDomains>();
+        var controllerDomains = serviceProvider.GetRequiredService<ControllerDomainData>();
 
         try
         {
             var cts = new CancellationTokenSource();
-
+            AllDomainSources allDomainSources = new AllDomainSources();
             _ = Task.Run(async () =>
             {
                 while (!cts.Token.IsCancellationRequested)
@@ -109,10 +125,22 @@ class Program
                                 consoleWriter.PrintAllSources(result);
                             }
                             else if (key == "n")
-                            { 
-                                
-                            }
+                            {
+                                var dataAllSource = await controllerDomains.MappMethod(domain, cts.Token).ConfigureAwait(false);
 
+                                ParsedDomainData parsedDomainVirusTotal = dataAllSource.a ?? new ParsedDomainData();
+                                ParsedMetaDefenderData parsedMetaDefender = dataAllSource.b ?? new ParsedMetaDefenderData();
+                                ParsedUrlhausData parsedURLHaus = dataAllSource.c ?? new ParsedUrlhausData();
+
+                                allDomainSources = new AllDomainSources
+                                {
+                                    _arsedDomainData = parsedDomainVirusTotal,
+                                    _arsedMetaDefenderData = parsedMetaDefender,
+                                    _arsedUrlhausData = parsedURLHaus
+                                };
+
+                                 consoleWriter.PrintAllSources(allDomainSources);
+                            }
                         }
                         else
                         {

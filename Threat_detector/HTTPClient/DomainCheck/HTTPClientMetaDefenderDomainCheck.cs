@@ -10,60 +10,49 @@ using System.Threading.Tasks;
 using Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck;
 using Threat_detector.JsonSettingsMap;
 
-namespace Threat_detector.HTTPClient
+namespace Threat_detector.HTTPClient.DomainCheck
 {
-    public class HttpClientVirusTotalDomain
+    public class HTTPClientMetaDefenderDomainCheck
     {
-        private readonly ILogger<HttpClientVirusTotalDomain> _logger;
+        private readonly ILogger<HTTPClientMetaDefenderDomainCheck> _logger;
 
-        public HttpClientVirusTotalDomain(ILogger<HttpClientVirusTotalDomain> logger) => _logger = logger;
+        public HTTPClientMetaDefenderDomainCheck(ILogger<HTTPClientMetaDefenderDomainCheck> logger) =>
+            _logger = logger;
 
-        public void Client_HTTP_VirusTotal_Url_Check(IServiceCollection serviceDescriptors)
+        public void Client_HTTP_MetaDefender_Domain_Check(IServiceCollection serviceDescriptors)
         {
             try
             {
-                var clientHttp = serviceDescriptors.AddHttpClient("Client_HTTP_VirusTotal_Url_Check", async client =>
+                var clientHttp = serviceDescriptors.AddHttpClient("Client_HTTP_MetaDefender_Domain_Check", async client =>
                 {
                     client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
                     client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("zip, deflate, br");
                     client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
-                    client.Timeout = Timeout.InfiniteTimeSpan;
+                    client.Timeout = TimeSpan.FromSeconds(30);
 
                     App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
-                    string uri = app.Configuration.VirusTotalUrl.CheckedDomain.Domain.Url;
-                    string key = app.Configuration.VirusTotalUrl.CheckedDomain.Domain.AuthKey;
-                    client.BaseAddress = new Uri(uri);
+                    string url = app.Configuration.MetaDefenderURL.CheckedDomain.Domain.Url;
+                    string key = app.Configuration.MetaDefenderURL.CheckedDomain.Domain.AuthKey;
+                    client.BaseAddress = new Uri(url);
 
                     if (!string.IsNullOrEmpty(key))
-                        client.DefaultRequestHeaders.Add("x-apikey", key);
+                        client.DefaultRequestHeaders.Add("apikey", key);
 
                     client.DefaultRequestVersion = HttpVersion.Version20;
                     client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
-                })
-                .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
+                }).
+                AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
                     TimeSpan.FromSeconds(30),
                     Polly.Timeout.TimeoutStrategy.Pessimistic,
                     onTimeoutAsync: (context, timespan, task) =>
                     {
-                        _logger.LogWarning($"Таймаут запроса к VirusTotal после {timespan}");
+                        _logger.LogWarning($"Таймаут запроса к MetaDefender после {timespan}");
                         return Task.CompletedTask;
-                    }))
-                .AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(3, retrycount =>
-                TimeSpan.FromSeconds(Math.Pow(2, retrycount)) +
-                TimeSpan.FromMilliseconds(Random.Shared.Next(0, 100)),
-                onRetryAsync: async (outcome, timespan, retrycount, context) =>
-                {
-                    _logger.LogWarning($"Повтор запроса к Google #{retrycount} через {timespan}");
-                    await Task.CompletedTask;
-                }))
-                .AddTransientHttpErrorPolicy(polly => polly.CircuitBreakerAsync(
+                    })).
+                AddTransientHttpErrorPolicy(polly => polly.CircuitBreakerAsync(
                     handledEventsAllowedBeforeBreaking: 5,
-                    durationOfBreak: TimeSpan.FromSeconds(30),
-                    onBreak: (outcome, timespan) =>
-                    {
-                        _logger.LogWarning($"Circuit открыт на {timespan}");
-                    },
+                    durationOfBreak: TimeSpan.FromSeconds(60),
                     onHalfOpen: () =>
                     {
                         _logger.LogWarning("Circuit half-open");
@@ -71,16 +60,20 @@ namespace Threat_detector.HTTPClient
                     onReset: () =>
                     {
                         _logger.LogWarning("Circuit reset");
-                    }))
-                .AddPolicyHandler(Policy.TimeoutAsync<HttpResponseMessage>(
-                    TimeSpan.FromSeconds(20),
-                    Polly.Timeout.TimeoutStrategy.Pessimistic,
-                    onTimeoutAsync: (context, timespan, task) =>
+                    },
+                    onBreak: (outcome, timespan) =>
                     {
-                        _logger.LogWarning($"Таймаут запроса к VirusTotal после {timespan}");
-                        return Task.CompletedTask;
-                    }))
-                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler()
+                        _logger.LogWarning($"Circuit открыт на {timespan}");
+                    })).
+                AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(3, retrycount =>
+                    TimeSpan.FromSeconds(Math.Pow(2, retrycount)) +
+                    TimeSpan.FromMilliseconds(Random.Shared.Next(0, 100)),
+                     onRetryAsync: async (outcome, timespan, retrycount, cpntext) =>
+                     {
+                         _logger.LogWarning($"Повтор запроса к MetaDefender #{retrycount} через {timespan}");
+                         await Task.CompletedTask;
+                     })).
+                ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler()
                 {
                     EnableMultipleHttp2Connections = true,
 
@@ -91,7 +84,7 @@ namespace Threat_detector.HTTPClient
 
                     UseCookies = false,
                     AllowAutoRedirect = true,
-                    
+
                     MaxAutomaticRedirections = 15,
                     MaxConnectionsPerServer = 10
                 });

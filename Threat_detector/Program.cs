@@ -14,9 +14,12 @@ using Threat_detector.DatammModel.DataModelJsonLoggingSettings;
 using Threat_detector.DatamModel.ParsedData;
 using Threat_detector.Extensions;
 using Threat_detector.HTTPClient;
+using Threat_detector.HTTPClient.DomainCheck;
+using Threat_detector.HTTPClient.HostCheck;
 using Threat_detector.HTTPGetRequest.MetaDefender;
 using Threat_detector.HTTPGetRequest.VirusTotal;
 using Threat_detector.HTTPPostRequest.URLhaus;
+using Threat_detector.HTTPPostRequest.VirusTotal;
 using Threat_detector.JsonSettingsMap;
 using Threat_detector.Parsers.ParseDomainRequest;
 
@@ -46,6 +49,9 @@ class Program
         new HttpClientVirusTotalDomain(loggerFactory.CreateLogger<HttpClientVirusTotalDomain>()).Client_HTTP_VirusTotal_Url_Check(servise);
         new HTTPClientMetaDefenderDomainCheck(loggerFactory.CreateLogger<HTTPClientMetaDefenderDomainCheck>()).Client_HTTP_MetaDefender_Domain_Check(servise);
         new HTTPClientURLhausDomainCheck(loggerFactory.CreateLogger<HTTPClientURLhausDomainCheck>()).Client_HTTP_URLhaus_Domain_Check(servise);
+        new HttpClientVirusTotalHostCheck(loggerFactory.CreateLogger<HttpClientVirusTotalHostCheck>()).Client_HTTP_VirusTotal_Host_Check(servise);
+        new HTTPClientMetaDefenderHostCheck(loggerFactory.CreateLogger<HTTPClientMetaDefenderHostCheck>()).Client_HTTP_MetaDefender_Host_Check(servise);
+        new HTTPClientURLhausHostCheck(loggerFactory.CreateLogger<HTTPClientURLhausHostCheck>()).Client_HTTP_URLhaus_Host_Check(servise);
         //Registration JsonParsers
         servise.AddTransient<ParseVirsutTotalDomain>();
         servise.AddTransient<ParseMetaDefenderDomain>();
@@ -55,6 +61,10 @@ class Program
         servise.AddTransient<MT_DomainsGet>();
         servise.AddTransient<VT_DomainsGet>();
         servise.AddTransient<UH_DomainPost>();
+        servise.AddTransient<MT_HostGet>();
+        servise.AddTransient<VT_HostGet>();
+        servise.AddTransient<UH_HostPost>();
+        servise.AddTransient<VT_HostPost>();
 
         //ControllersProgram
         servise.AddTransient<CheckDomain>();

@@ -18,7 +18,7 @@ namespace Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck
 
     public class AppConfiguration
     {
-        [JsonPropertyName("VirsuTotal_URL")]
+        [JsonPropertyName("VirusTotal_URL")]
         public VirusTotalUrl VirusTotalUrl { get; set; }
 
         [JsonPropertyName("MetaDefender_URL")]

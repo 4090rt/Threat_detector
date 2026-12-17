@@ -7,7 +7,7 @@ using Threat_detector.DatamModel.ParsedData;
 using Threat_detector.Parsers.ParseDomainRequest;
 using Xunit;
 
-namespace Threat_detector.Tests.Parsers
+namespace Threat_detector.Tests.Parsers.ParsersDomain
 {
     public class ParserVirusTotalDomainTest
     {

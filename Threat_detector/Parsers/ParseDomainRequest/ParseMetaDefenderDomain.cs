@@ -12,10 +12,10 @@ namespace Threat_detector.Parsers.ParseDomainRequest
 {
     public class ParseMetaDefenderDomain
     {
-        private readonly ILogger<ParseVirsutTotalDomain> _logger;
+        private readonly ILogger<ParseMetaDefenderDomain> _logger;
         private readonly static char[] LineSeparators = { '\r', '\n' };
 
-        public ParseMetaDefenderDomain(ILogger<ParseVirsutTotalDomain> logger)
+        public ParseMetaDefenderDomain(ILogger<ParseMetaDefenderDomain> logger)
         {
             _logger = logger;
         }
@@ -38,8 +38,7 @@ namespace Threat_detector.Parsers.ParseDomainRequest
                 using JsonDocument jsonDocument = JsonDocument.Parse(response.ToArray());
                 var root = jsonDocument.RootElement;
 
-                if (root.TryGetProperty("address", out JsonElement addressElement) && addressElement.TryGetProperty("lookup_results", out JsonElement lookupResultsElement)
-                && addressElement.TryGetProperty("whois", out JsonElement whoisElement))
+                if (root.TryGetProperty("address", out JsonElement addressElement))
                 {
                     var jsonser = JsonSerializer.Deserialize<MetaDefenderDomainResponse>(response.ToArray(), options);
 
@@ -88,32 +87,32 @@ namespace Threat_detector.Parsers.ParseDomainRequest
             var flat = new ParsedMetaDefenderData
             {
                 Address = nested.Address,
-                LookupStartTime = lookup.StartTime,
-                DetectedBy = lookup.DetectedBy,
-                SourcesCount = lookup.Sources?.Count ?? 0,
-                BenignCount = lookup.Sources?
+                LookupStartTime = lookup?.StartTime,
+                DetectedBy = lookup?.DetectedBy ?? 0,
+                SourcesCount = lookup?.Sources?.Count ?? 0,
+                BenignCount = lookup?.Sources?
                     .Count(s => s.Assessment.Equals("benign", StringComparison.OrdinalIgnoreCase)) ?? 0,
-                SourcesSummary = lookup.Sources?
+                SourcesSummary = lookup?.Sources?
                     .Select(s => $"{s.Provider}:{s.Assessment}").ToList() ?? new List<string>(),
-                WhoisDomainName = whois.DomainName,
-                WhoisRegistrarName = whois.RegistrarName,
-                WhoisCreateDate = whois.CreateDate,
-                WhoisExpireDate = whois.ExpireDate,
-                WhoisNameServers = whois.NameServers,
-                WhoisAuditUpdateDate = whois.AuditUpdateDate,
-                WhoisContactEmail = whois.ContactEmail,
-                WhoisRegCreateDate = whois.RegCreateDate,
-                WhoisRegExpireDate = whois.RegExpireDate,
-                WhoisRegUpdateDate = whois.RegUpdateDate,
-                WhoisRegistrantOrganization = whois.RegistrantOrganization,
-                WhoisRegistrantName = whois.RegistrantName,
-                WhoisRegistrantStreet = whois.RegistrantStreet,
-                WhoisRegistrantCity = whois.RegistrantCity,
-                WhoisRegistrantState = whois.RegistrantState,
-                WhoisRegistrantPostalCode = whois.RegistrantPostalCode,
-                WhoisRegistrantCountry = whois.RegistrantCountry,
-                WhoisRegistrantEmail = whois.RegistrantEmail,
-                WhoisRegistrantPhone = whois.RegistrantPhone
+                WhoisDomainName = whois?.DomainName,
+                WhoisRegistrarName = whois?.RegistrarName,
+                WhoisCreateDate = whois?.CreateDate,
+                WhoisExpireDate = whois?.ExpireDate,
+                WhoisNameServers = whois?.NameServers,
+                WhoisAuditUpdateDate = whois?.AuditUpdateDate,
+                WhoisContactEmail = whois?.ContactEmail,
+                WhoisRegCreateDate = whois?.RegCreateDate,
+                WhoisRegExpireDate = whois?.RegExpireDate,
+                WhoisRegUpdateDate = whois?.RegUpdateDate,
+                WhoisRegistrantOrganization = whois?.RegistrantOrganization,
+                WhoisRegistrantName = whois?.RegistrantName,
+                WhoisRegistrantStreet = whois?.RegistrantStreet,
+                WhoisRegistrantCity = whois?.RegistrantCity,
+                WhoisRegistrantState = whois?.RegistrantState,
+                WhoisRegistrantPostalCode = whois?.RegistrantPostalCode,
+                WhoisRegistrantCountry = whois?.RegistrantCountry,
+                WhoisRegistrantEmail = whois?.RegistrantEmail,
+                WhoisRegistrantPhone = whois?.RegistrantPhone
             };
 
             return flat;

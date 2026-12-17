@@ -1,9 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using Threat_detector.Extensions;
-using Threat_detector.HTTPPostRequest.URLhaus;
 
 namespace Threat_detector.HTTPGetRequest.MetaDefender
 {

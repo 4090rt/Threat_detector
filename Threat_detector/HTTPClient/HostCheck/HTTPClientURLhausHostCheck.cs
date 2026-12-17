@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Text;
 using Threat_detector.JsonSettingsMap;
 using Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck;
-using Threat_detector.JsonSettingsMap;
 using Threat_detector.Extensions;
 using System.Net;
 using Polly;

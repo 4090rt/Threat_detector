@@ -9,7 +9,7 @@ namespace Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck.Viru
 {
     public class VirusTotalUrlCheckedDomain
     {
-        [JsonPropertyName("VirsuTotal_Url_CheckedDomain")]
+        [JsonPropertyName("VirusTotal_Url_CheckedDomain")]
         public VirusTotalDomain Domain { get; set; }
     }
 }

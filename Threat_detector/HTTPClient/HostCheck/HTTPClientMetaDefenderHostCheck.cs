@@ -33,8 +33,8 @@ namespace Threat_detector.HTTPClient.HostCheck
                     client.Timeout = TimeSpan.FromSeconds(30);
 
                     App app = await ReadAndDesJson.JsonCache<App>().ConfigureAwait(false);
-                    string url = app.Configuration.VirusTotalUrl.CheckUrl.Url;
-                    string key = app.Configuration.VirusTotalUrl.CheckUrl.AuthKey;
+                    string url = app.Configuration.MetaDefenderURL.CheckUrl.Url;
+                    string key = app.Configuration.MetaDefenderURL.CheckUrl.AuthKey;
 
                     client.BaseAddress = new Uri(url.FormatedString());
                     if (!string.IsNullOrEmpty(key))

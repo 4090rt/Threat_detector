@@ -25,7 +25,7 @@ namespace Threat_detector.Parsers.ParseDomainRequest
             {
                 if (values.IsEmpty || values.Length == 0)
                 {
-                    _logger.LogWarning("❌ Получен пустой ответ от ГURLhaus");
+                    _logger.LogWarning("❌ Получен пустой ответ от URLhaus");
                     return new ParsedUrlhausData();
                 }
 
@@ -38,24 +38,35 @@ namespace Threat_detector.Parsers.ParseDomainRequest
 
                 var root = jsonDoc.RootElement;
 
-                if (root.TryGetProperty("query_status", out JsonElement queryStatusElement) && root.TryGetProperty("urlhaus_reference", out JsonElement urlhausReferenceElement)
-                && root.TryGetProperty("host", out JsonElement hostElement))
+                if (root.TryGetProperty("query_status", out JsonElement queryStatusElement))
                 {
-                    var jsonser = JsonSerializer.Deserialize<UrlhausDomainResponse>(values.ToArray(), options);
+                    string queryStatus = queryStatusElement.GetString() ?? string.Empty;
 
-                    if (jsonser == null)
+                    if (root.TryGetProperty("urlhaus_reference", out JsonElement urlhausReferenceElement)
+                        && root.TryGetProperty("host", out JsonElement hostElement))
                     {
-                        _logger.LogWarning("❌ Получены пустые данные при десериализации");
-                        return new ParsedUrlhausData();
-                    }
+                        var jsonser = JsonSerializer.Deserialize<UrlhausDomainResponse>(values.ToArray(), options);
 
-                    ParsedUrlhausData parsedUrlhausData = ToFlatModel(jsonser);
-                    return parsedUrlhausData;
-                }
-                else if (root.TryGetProperty("query_status", out JsonElement querystatusjsonElement))
-                {
-                    _logger.LogWarning($"Нет результатов по URLhaus");
-                    return new ParsedUrlhausData();
+                        if (jsonser == null)
+                        {
+                            _logger.LogWarning("❌ Получены пустые данные при десериализации");
+                            return new ParsedUrlhausData { QueryStatus = queryStatus };
+                        }
+
+                        ParsedUrlhausData parsedUrlhausData = ToFlatModel(jsonser);
+
+                        if (string.IsNullOrEmpty(parsedUrlhausData.QueryStatus))
+                        {
+                            parsedUrlhausData.QueryStatus = queryStatus;
+                        }
+
+                        return parsedUrlhausData;
+                    }
+                    else
+                    {
+                        _logger.LogWarning($"Нет результатов по URLhaus");
+                        return new ParsedUrlhausData { QueryStatus = queryStatus };
+                    }
                 }
                 else
                 {
@@ -79,7 +90,6 @@ namespace Threat_detector.Parsers.ParseDomainRequest
                 return new ParsedUrlhausData();
             }
         }
-
 
         public ParsedUrlhausData ToFlatModel(UrlhausDomainResponse nested)
         {

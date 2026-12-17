@@ -1,10 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
 using Threat_detector.Extensions;
-using Threat_detector.HTTPPostRequest.URLhaus;
 
 namespace Threat_detector.HTTPPostRequest.VirusTotal
 {
@@ -47,7 +45,7 @@ namespace Threat_detector.HTTPPostRequest.VirusTotal
                     ReadOnlyMemory<byte> readOnlyMemory = await httpResponseMessage.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
 
                     if (readOnlyMemory.Length == 0 || readOnlyMemory.IsEmpty)
-                        return new ReadOnlyMemory<byte>();
+                        return readOnlyMemory;
                     else
                         return new ReadOnlyMemory<byte>();
                 }

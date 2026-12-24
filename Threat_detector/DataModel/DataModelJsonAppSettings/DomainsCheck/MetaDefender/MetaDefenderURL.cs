@@ -14,6 +14,8 @@ namespace Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck.Meta
 
         [JsonPropertyName("MetaDefender_Url_CheckMetaDefender")]
         public MetaDefenderUrlCheck CheckUrl { get; set; } = new();
+
+        [JsonPropertyName("MetaDefender_Url_CheckFile")]
+        public MetaDefenderUrlCheckFile CheckFile { get; set; } = new();
     }
 }
-

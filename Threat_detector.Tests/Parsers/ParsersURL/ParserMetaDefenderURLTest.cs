@@ -12,7 +12,7 @@ namespace Threat_detector.Tests.Parsers.ParsersURL
         [Fact]
         public async Task TestedMetadefenderURL()
         {
-            var moqLogger = new Mock<Microsoft.Extensions.Logging.ILogger<ParsedMetaDefender>>();
+            var moqLogger = new Mock<Microsoft.Extensions.Logging.ILogger<ParsedMetaDefenderURL>>();
 
             var jsonMetaDefender = """
 {
@@ -66,7 +66,7 @@ namespace Threat_detector.Tests.Parsers.ParsersURL
 
             ReadOnlyMemory<byte> jsonbytes = Encoding.UTF8.GetBytes(jsonMetaDefender);
 
-            var parsed = new ParsedMetaDefender(moqLogger.Object);
+            var parsed = new ParsedMetaDefenderURL(moqLogger.Object);
 
             var result = await parsed.ParsedMethod(jsonbytes, CancellationToken.None);
 

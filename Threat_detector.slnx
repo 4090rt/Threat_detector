@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Threat_detector.Tests/Threat_detector.Tests.csproj" />
+  <Project Path="Threat_detector/Threat detector.csproj" />
+</Solution>

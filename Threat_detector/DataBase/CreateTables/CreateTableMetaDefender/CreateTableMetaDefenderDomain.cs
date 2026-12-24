@@ -50,7 +50,7 @@ namespace Threat_detector.DataBase.CreateTables.CreateTableMetaDefender
             catch (SQLiteException EX)
             {
                 _logger.LogError($"❌ Исключение: {EX.Message}\n📚 StackTrace: {EX.StackTrace}\n📎 Внутреннее исключение: {EX.InnerException?.Message ?? "Нет"}");
-                return false;
+                return false;           
             }
             catch (InvalidOperationException EX)
             {

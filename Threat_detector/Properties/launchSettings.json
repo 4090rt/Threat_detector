@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Threat detector": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

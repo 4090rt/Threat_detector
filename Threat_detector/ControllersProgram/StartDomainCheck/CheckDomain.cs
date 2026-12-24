@@ -59,6 +59,42 @@ namespace Threat_detector.ControllersProgram.StartDomainCheck
             _saveMain = saveMain;
         }
 
+        static async Task<ReadOnlyMemory<byte>?> SafeAsync(Task<ReadOnlyMemory<byte>> task, string sourceName, ILogger logger)
+        {
+            try
+            {
+                return await task.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (task.IsCanceled)
+            {
+                logger.LogWarning("{Source}: отменено", sourceName);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Source}: ошибка запроса", sourceName);
+                return null;
+            }
+        }
+
+        static async Task<T?> SafeAsync<T>(Task<T> task, string sourceName, ILogger logger)
+        {
+            try
+            {
+                return await task.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (task.IsCanceled)
+            {
+                logger.LogWarning("{Source}: отменено", sourceName);
+                return default;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Source}: ошибка", sourceName);
+                return default;
+            }
+        }
+
         public async Task<AllDomainSources> CheckDomainAsync(string domain, CancellationToken cancellationToken)
         {
             var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -69,33 +105,45 @@ namespace Threat_detector.ControllersProgram.StartDomainCheck
                 Task<ReadOnlyMemory<byte>> taskedMetaDefenderCheck = _mT_DomainsGet.RequestMethod(domain, cts.Token);
                 Task<ReadOnlyMemory<byte>> taskedUrlhausCheck = _uH_DomainPost.RequestMethod(domain, cts.Token);
 
-                await Task.WhenAll(taskedVirusTotalCheck, taskedMetaDefenderCheck, taskedUrlhausCheck).ConfigureAwait(false);
+                var vtTaskSafe = SafeAsync(taskedVirusTotalCheck, "VirusTotal", _logger);
+                var mdTaskSafe = SafeAsync(taskedMetaDefenderCheck, "MetaDefender", _logger);
+                var uhTaskSafe = SafeAsync(taskedUrlhausCheck, "URLhaus", _logger);
 
-                var virusTotalResponse = await taskedVirusTotalCheck;
-                var metaDefenderResponse = await taskedMetaDefenderCheck;
-                var urlhausResponse = await taskedUrlhausCheck;
+                await Task.WhenAll(vtTaskSafe, mdTaskSafe, uhTaskSafe).ConfigureAwait(false);
+
+                var virusTotalResponse = await vtTaskSafe;
+                var metaDefenderResponse = await mdTaskSafe;
+                var urlhausResponse = await uhTaskSafe;
 
                 //Parsing
-                Task<ParsedDomainData> taskedVirusTOtalParsing = _parseVirsutTotalDomain.ParseMethod(virusTotalResponse, cts.Token);
-                Task< ParsedMetaDefenderData> taskedMetaDefenderParsing = _parseMetaDefenderDomain.ParseMethod(metaDefenderResponse, cts.Token);
-                Task< ParsedUrlhausData> taskedUrlhausParsing = _parseUrlhausDomain.ParseMethod(urlhausResponse, cts.Token);
+                Task<ParsedDomainData> taskedVirusTOtalParsing = _parseVirsutTotalDomain.ParseMethod(virusTotalResponse ?? new ReadOnlyMemory<byte>(), cts.Token);
+                Task<ParsedMetaDefenderData> taskedMetaDefenderParsing = _parseMetaDefenderDomain.ParseMethod(metaDefenderResponse ?? new ReadOnlyMemory<byte>(), cts.Token);
+                Task<ParsedUrlhausData> taskedUrlhausParsing = _parseUrlhausDomain.ParseMethod(urlhausResponse ?? new ReadOnlyMemory<byte>(), cts.Token);
 
-                await Task.WhenAll(taskedVirusTOtalParsing, taskedMetaDefenderParsing, taskedUrlhausParsing).ConfigureAwait(false);
+                var vtParseSafe = SafeAsync(taskedVirusTOtalParsing, "VirusTotal Parsing", _logger);
+                var mdParseSafe = SafeAsync(taskedMetaDefenderParsing, "MetaDefender Parsing", _logger);
+                var uhParseSafe = SafeAsync(taskedUrlhausParsing, "URLhaus Parsing", _logger);
 
-                var parsedDomainData = await taskedVirusTOtalParsing;
-                var parsedMetaDefenderData = await taskedMetaDefenderParsing;
-                var parsedUrlhausData = await taskedUrlhausParsing;
+                await Task.WhenAll(vtParseSafe, mdParseSafe, uhParseSafe).ConfigureAwait(false);
+
+                var parsedDomainData = await vtParseSafe;
+                var parsedMetaDefenderData = await mdParseSafe;
+                var parsedUrlhausData = await uhParseSafe;
 
                 //SaveBD
-                Task<long?>taskedVirusTotalSave = _insertVirsutTotalDomain.InsertMethod(parsedDomainData, cts.Token);
-                Task<long?>taskedMetaDefenderSave = _insertMetaDefenderDomain.InsertMethod(parsedMetaDefenderData, cts.Token);
-                Task<long?>taskedUrlhausSave = _insertURLHausDomain.InsertMethod(parsedUrlhausData, cts.Token);
+                Task<long?> taskedVirusTotalSave = _insertVirsutTotalDomain.InsertMethod(parsedDomainData, cts.Token);
+                Task<long?> taskedMetaDefenderSave = _insertMetaDefenderDomain.InsertMethod(parsedMetaDefenderData, cts.Token);
+                Task<long?> taskedUrlhausSave = _insertURLHausDomain.InsertMethod(parsedUrlhausData, cts.Token);
 
-                await Task.WhenAll(taskedVirusTotalSave, taskedMetaDefenderSave, taskedUrlhausSave).ConfigureAwait(false);
+                var vtSaveSafe = SafeAsync(taskedVirusTotalSave, "VirusTotal Save", _logger);
+                var mdSaveSafe = SafeAsync(taskedMetaDefenderSave, "MetaDefender Save", _logger);
+                var uhSaveSafe = SafeAsync(taskedUrlhausSave, "URLhaus Save", _logger);
 
-                long? virusTotalSaveResult = await taskedVirusTotalSave;
-                long? metaDefenderSaveResult = await taskedMetaDefenderSave;
-                long? urlhausSaveResult = await taskedUrlhausSave;
+                await Task.WhenAll(vtSaveSafe, mdSaveSafe, uhSaveSafe).ConfigureAwait(false);
+
+                long? virusTotalSaveResult = await vtSaveSafe;
+                long? metaDefenderSaveResult = await mdSaveSafe;
+                long? urlhausSaveResult = await uhSaveSafe;
 
                 long? domaingeneral = await _insertDomainGeneral.MethodSaveControler(domain, virusTotalSaveResult ?? 0, metaDefenderSaveResult ?? 0, urlhausSaveResult ?? 0, cts.Token).ConfigureAwait(false);
 

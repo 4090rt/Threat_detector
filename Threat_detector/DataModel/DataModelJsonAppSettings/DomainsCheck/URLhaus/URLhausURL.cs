@@ -14,6 +14,8 @@ namespace Threat_detector.DatammModel.DataModelJsonAppSettings.DomainsCheck.URLh
 
         [JsonPropertyName("URLhaus_Url_CheckURL")]
         public URLhausUrlCheck CheckUrl { get; set; } = new();
+
+        [JsonPropertyName("URLhaus_Url_CheckPayload")]
+        public URLhausUrlCheckPayload CheckPayload { get; set; } = new();
     }
 }
-

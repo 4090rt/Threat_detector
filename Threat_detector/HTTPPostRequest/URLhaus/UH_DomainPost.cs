@@ -42,7 +42,7 @@ namespace Threat_detector.HTTPPostRequest.URLhaus
 
                 options.Content = stringContent;
 
-                HttpResponseMessage httpResponseMessage = await httpclient.SendAsync(options).ConfigureAwait(false);
+                HttpResponseMessage httpResponseMessage = await httpclient.SendAsync(options, cancellation).ConfigureAwait(false);
                 if (httpResponseMessage.IsSuccessStatusCode)
                 {
                     ReadOnlyMemory<byte> readOnlyMemory = await httpResponseMessage.Content.ReadAsByteArrayAsync().ConfigureAwait(false);

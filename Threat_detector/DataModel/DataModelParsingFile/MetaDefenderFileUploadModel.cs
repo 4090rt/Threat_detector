@@ -16,10 +16,10 @@ namespace Threat_detector.Models.ParsingFile
         public string Status { get; set; } = string.Empty;
 
         [JsonPropertyName("in_queue")]
-        public int InQueue { get; set; }
+        public bool InQueue { get; set; }
 
         [JsonPropertyName("queue_priority")]
-        public string QueuePriority { get; set; } = string.Empty;
+        public int QueuePriority { get; set; }
 
         [JsonPropertyName("sha1")]
         public string Sha1 { get; set; } = string.Empty;

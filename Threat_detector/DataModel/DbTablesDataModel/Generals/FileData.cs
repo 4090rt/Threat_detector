@@ -8,7 +8,7 @@ namespace Threat_detector.DatamModel.DbTablesDataModel.Generals
 {
     public struct FileData
     {
-        public string? FileHash { get; set; }
+        public string? FileName { get; set; }
         public string? DateATC { get; set; }
         public long? VirusTotalID { get; set; }
         public long? MetaDefenderID { get; set; }

@@ -31,7 +31,7 @@ namespace Threat_detector.DataBase.CreateTables.GeneralSourceTablesCreate
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQLite.ConnectionOpen();
+                connection = await _poolSQLite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 

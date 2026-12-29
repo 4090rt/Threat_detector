@@ -49,7 +49,7 @@ namespace Threat_detector.DataBase.SelectRequest.SelectResults
                 if (string.IsNullOrEmpty(url))
                     return new UrlData();
 
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
@@ -104,7 +104,7 @@ namespace Threat_detector.DataBase.SelectRequest.SelectResults
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = "CREATE INDEX IF NOT EXISTS IX_URLName_Select on UrlGeneral(UrlName)";
 
@@ -141,7 +141,7 @@ namespace Threat_detector.DataBase.SelectRequest.SelectResults
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'IX_URLName_Select' AND tbl_name = 'UrlGeneral'";
 

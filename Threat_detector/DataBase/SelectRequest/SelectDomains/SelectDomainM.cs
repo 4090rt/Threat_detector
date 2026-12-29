@@ -33,7 +33,7 @@ namespace Threat_detector.DataBase.SelectRequest.SelectDomains
             ParsedMetaDefenderData data = null;
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 

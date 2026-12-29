@@ -28,7 +28,7 @@ namespace Threat_detector.HTTPGetRequest.MetaDefender
             {
                 using HttpClient httpClient = _httpClientFactory.CreateClient(HTTP_Client);
 
-                HttpResponseMessage httpResponseMessage = await httpClient.GetAsync(domain.FormatedString());
+                HttpResponseMessage httpResponseMessage = await httpClient.GetAsync(domain.FormatedString(), cancellation).ConfigureAwait(false);
                 if (httpResponseMessage.IsSuccessStatusCode)
                 {
                     ReadOnlyMemory<byte> readOnlyMemory = await httpResponseMessage.Content.ReadAsByteArrayAsync().ConfigureAwait(false);

@@ -35,7 +35,7 @@ namespace Threat_detector.DataBase.PoolConnection
 
                 using (SQLiteCommand sQLiteCommand = new SQLiteCommand("PRAGMA busy_timeout = 5000;", connection))
                 {
-                    sQLiteCommand.ExecuteNonQueryAsync();
+                    sQLiteCommand.ExecuteNonQuery();
                 }
 
                 return connection;

@@ -31,11 +31,11 @@ namespace Threat_detector.DataBase.CreateTables.CreateTablesVirusTotal
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQLite.ConnectionOpen();
+                connection = await _poolSQLite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
-                using (SQLiteCommand commandsql = new SQLiteCommand(command, connection))
+                await using (SQLiteCommand commandsql = new SQLiteCommand(command, connection))
                 {
                     int result = await commandsql.ExecuteNonQueryAsync().ConfigureAwait(false);
                     bool exec = result > 0;

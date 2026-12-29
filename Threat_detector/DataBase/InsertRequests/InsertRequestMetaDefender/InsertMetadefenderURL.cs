@@ -36,12 +36,12 @@ namespace Threat_detector.DataBase.InsertRequests.InsertRequestMetaDefender
                 if (parsedMetaDefenderUrlData == null)
                     return 0;
 
-                connection = await _poolSqlite.ConnectionOpen();
+                connection = await _poolSqlite.ConnectionOpen().ConfigureAwait(false);
                 sQLiteTransaction = connection.BeginTransaction();
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
-                using (SQLiteCommand commandsql = new SQLiteCommand(command, connection, sQLiteTransaction))
+                await using (SQLiteCommand commandsql = new SQLiteCommand(command, connection, sQLiteTransaction))
                 {
                     commandsql.Parameters.AddWithValue("@Address", parsedMetaDefenderUrlData.Address);
                     commandsql.Parameters.AddWithValue("@LookupStartTime", parsedMetaDefenderUrlData.LookupStartTime);

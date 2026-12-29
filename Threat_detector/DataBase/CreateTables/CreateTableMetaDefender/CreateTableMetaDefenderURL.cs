@@ -29,11 +29,11 @@ namespace Threat_detector.DataBase.CreateTables.CreateTableMetaDefender
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQLite.ConnectionOpen();
+                connection = await _poolSQLite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
-                using (SQLiteCommand sqlitecommand = new SQLiteCommand(command, connection))
+                await using (SQLiteCommand sqlitecommand = new SQLiteCommand(command, connection))
                 {
                     int result = await sqlitecommand.ExecuteNonQueryAsync().ConfigureAwait(false);
                     bool exec = result > 0;

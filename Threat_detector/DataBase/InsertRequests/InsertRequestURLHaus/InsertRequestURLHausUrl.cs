@@ -36,7 +36,7 @@ namespace Threat_detector.DataBase.InsertRequests.InsertRequestURLHaus
                 if (parsedUrlhausUrlData == null)
                     return 0;
 
-                connection = await _poolSQLite.ConnectionOpen();
+                connection = await _poolSQLite.ConnectionOpen().ConfigureAwait(false);
                 sQLiteTransaction = connection.BeginTransaction();
 
                 string comand = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();

@@ -28,6 +28,8 @@ using Threat_detector.HTTPGetRequest.VirusTotal;
 using Threat_detector.HTTPPostRequest.URLhaus;
 using Threat_detector.HTTPPostRequest.VirusTotal;
 using Threat_detector.JsonSettingsMap;
+using Threat_detector.Parsers.ParseFileRequest;
+using Threat_detector.Parsers.ParseFileRequest.ParsePostIDRequest;
 using Threat_detector.Parsers.ParseDomainRequest;
 
 class Program
@@ -59,7 +61,6 @@ class Program
         new HttpClientVirusTotalHostCheck(loggerFactory.CreateLogger<HttpClientVirusTotalHostCheck>()).Client_HTTP_VirusTotal_Host_Check(servise);
         new HTTPClientMetaDefenderHostCheck(loggerFactory.CreateLogger<HTTPClientMetaDefenderHostCheck>()).Client_HTTP_MetaDefender_Host_Check(servise);
         new HTTPClientURLhausHostCheck(loggerFactory.CreateLogger<HTTPClientURLhausHostCheck>()).Client_HTTP_URLhaus_Host_Check(servise);
-        //Registration File HttpClientSettings
         new HTTPClientVirusTotalFileCheck(loggerFactory.CreateLogger<HTTPClientVirusTotalFileCheck>()).Client_HTTP_VirusTotal_File_Check(servise);
         new HTTPClientMetadefenderFileCheck(loggerFactory.CreateLogger<HTTPClientMetadefenderFileCheck>()).Client_HTTP_MetaDefender_File_Check(servise);
         new HTTPClientURLHausFileCheck(loggerFactory.CreateLogger<HTTPClientURLHausFileCheck>()).Client_HTTP_URLHaus_File_Check(servise);
@@ -67,6 +68,11 @@ class Program
         servise.AddTransient<ParseVirsutTotalDomain>();
         servise.AddTransient<ParseMetaDefenderDomain>();
         servise.AddTransient<ParseUrlhausDomain>();
+        servise.AddTransient<ParsedVirusTotalFile>();
+        servise.AddTransient<ParsedMetaDefenderFile>();
+        servise.AddTransient<ParsedURLHausFile>();
+        servise.AddTransient<ParsedVirusTotalFilePost>();
+        servise.AddTransient<ParsedMetadefenderFilePost>();
 
         //RegistrationHttpRequest
         servise.AddTransient<MT_DomainsGet>();
@@ -91,6 +97,9 @@ class Program
         servise.AddScoped<CreateTableVirusTotalURL>();
         servise.AddScoped<CreateTableMetaDefenderURL>();
         servise.AddScoped<CreateTableURLHausDomains>();
+        servise.AddScoped<CreateMetaDefenderFile>();
+        servise.AddScoped<CreateTableURLHausFile>();
+        servise.AddScoped<CreateTableVirusTotalFile>();
 
         //DataBase CreateGeneralTables
         servise.AddScoped<CrateDomainGeneral>();
@@ -104,6 +113,7 @@ class Program
         servise.AddScoped<SelectURLU>();
         servise.AddScoped<SelectURLs>();
         servise.AddScoped<ControllerUrlData>();
+        servise.AddScoped<CreateFileGeneral>();
 
         //DataBase InsertRequests URL
         servise.AddTransient<InsertMetadefenderURL>();
@@ -135,7 +145,20 @@ class Program
         await createDomainGeneralTable.CreateTableMethod().ConfigureAwait(false);
 
         var createURLGeneralTable = serviceProvider.GetRequiredService<CreateUrlGeneral>();
-        await createURLGeneralTable.CreateTableMthod();
+        await createURLGeneralTable.CreateTableMthod().ConfigureAwait(false); ;
+
+        var createVirusTotalTableFile = serviceProvider.GetRequiredService<CreateTableVirusTotalFile>();
+        await createVirusTotalTableFile.CreateMethod().ConfigureAwait(false);
+
+        var createMetaDefenderTableMethod = serviceProvider.GetRequiredService<CreateMetaDefenderFile>();
+        await createMetaDefenderTableMethod.CreateMethod().ConfigureAwait(false);
+
+        var createURLHausTableMethod = serviceProvider.GetRequiredService<CreateTableURLHausFile>();
+        await createURLHausTableMethod.CreateMethod().ConfigureAwait(false);
+
+        var createFileGeneral = serviceProvider.GetRequiredService<CreateFileGeneral>();
+        await createDomainGeneralTable.CreateTableMethod().ConfigureAwait(false);
+
 
         var chekeddomaindserivce = serviceProvider.GetRequiredService<CheckDomain>();
         var chekedurlservice = serviceProvider.GetRequiredService<CheckURL>();

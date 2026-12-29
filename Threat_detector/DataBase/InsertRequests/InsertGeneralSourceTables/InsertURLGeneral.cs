@@ -40,7 +40,7 @@ namespace Threat_detector.DataBase.InsertRequests.InsertGeneralSourceTables
             var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
                 sQLiteTransaction = connection.BeginTransaction();
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();

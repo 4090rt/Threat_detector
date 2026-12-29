@@ -34,7 +34,7 @@ namespace Threat_detector.DataBase.InsertRequests.InsertMainTable
             SQLiteTransaction sQLiteTransaction = null;
             try
             {
-                connection = await _poolSQLite.ConnectionOpen();
+                connection = await _poolSQLite.ConnectionOpen().ConfigureAwait(false);
                 sQLiteTransaction = connection.BeginTransaction();
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();

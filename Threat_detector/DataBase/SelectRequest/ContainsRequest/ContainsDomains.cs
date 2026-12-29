@@ -52,7 +52,7 @@ namespace Threat_detector.DataBase.SelectRequest.ContainsRequest
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
@@ -102,7 +102,7 @@ namespace Threat_detector.DataBase.SelectRequest.ContainsRequest
             SQLiteConnection connection = null;
             try
             { 
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = """CREATE INDEX IF NOT EXISTS IX_DomainGeneral on DomainGeneral(DomainName)""";
                 await using (SQLiteCommand sqlitecommand = new SQLiteCommand(command, connection))
@@ -138,7 +138,7 @@ namespace Threat_detector.DataBase.SelectRequest.ContainsRequest
             SQLiteConnection connection = null;
             try
             {
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = """SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = 'IX_DomainGeneral' AND tbl_name = 'DomainGeneral'""";
 

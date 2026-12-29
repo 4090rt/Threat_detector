@@ -619,6 +619,261 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
         }
     }
 
+    public class CreateTableVirusTotalFilesF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "CREATE TABLE IF NOT EXISTS FileChecks_VirusTotal(" +
+                "Id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "FileId TEXT NOT NULL," +
+                "FileTypeName TEXT," +
+                "Md5 TEXT," +
+                "Sha1 TEXT," +
+                "Sha256 TEXT," +
+                "Ssdeep TEXT," +
+                "Tlsh TEXT," +
+                "Reputation INTEGER," +
+                "FileSize INTEGER," +
+                "FileType TEXT," +
+                "FileTypeDescription TEXT," +
+                "Magic TEXT," +
+                "FirstSubmissionDate INTEGER," +
+                "LastSubmissionDate INTEGER," +
+                "LastAnalysisDate INTEGER," +
+                "LastModificationDate INTEGER," +
+                "TimesSubmitted INTEGER," +
+                "MaliciousCount INTEGER," +
+                "SuspiciousCount INTEGER," +
+                "UndetectedCount INTEGER," +
+                "HarmlessCount INTEGER," +
+                "TimeoutCount INTEGER," +
+                "TotalVotesHarmless INTEGER," +
+                "TotalVotesMalicious INTEGER," +
+                "Categories TEXT," +
+                "Tags TEXT," +
+                "ThreatNames TEXT," +
+                "CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP," +
+                "ExpiresAt DATETIME DEFAULT datetime('now', '+7 days'))";
+            return command;
+        }
+    }
+
+    public class CreateTableMetaDefenderFilesF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "CREATE TABLE IF NOT EXISTS FileChecks_MetaDefender (" +
+                "Id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "DataId TEXT NOT NULL," +
+                "FileId TEXT," +
+                "Sha256 TEXT," +
+                "Sha1 TEXT," +
+                "Status TEXT," +
+                "InQueue INTEGER," +
+                "QueuePriority INTEGER," +
+                "Sandbox INTEGER," +
+                "Stored INTEGER," +
+                "ProcessProgressPercentage INTEGER," +
+                "ProcessResult TEXT," +
+                "ProcessBlockedReason TEXT," +
+                "ProcessProfile TEXT," +
+                "ScanResultsStartTime TEXT," +
+                "ScanResultsTotalTime INTEGER," +
+                "ScanResultsTotalAvs INTEGER," +
+                "ScanResultsTotalDetectedAvs INTEGER," +
+                "ScanResultsProgressPercentage INTEGER," +
+                "ScanAllResultA TEXT," +
+                "CurrentAvResultA TEXT," +
+                "FileSize INTEGER," +
+                "UploadTimestamp TEXT," +
+                "FileInfoMd5 TEXT," +
+                "FileInfoFileType TEXT," +
+                "FileInfoFileTypeCategory TEXT," +
+                "FileInfoFileTypeDescription TEXT," +
+                "FileInfoFileTypeExtension TEXT," +
+                "FileInfoEncryptionStrength TEXT," +
+                "FileInfoDisplayName TEXT," +
+                "FiletypeInfoFinalVerdict TEXT," +
+                "FiletypeInfoVersion INTEGER," +
+                "AigcdInfoFinalVerdict TEXT," +
+                "AigcdInfoResultTemplateHash TEXT," +
+                "AigcdInfoRetried INTEGER," +
+                "SbomInfoErrCode INTEGER," +
+                "SbomInfoErrDetails TEXT," +
+                "RestVersion TEXT," +
+                "ProcessingRegion TEXT," +
+                "ShareFile INTEGER," +
+                "PrivateProcessing INTEGER," +
+                "CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP," +
+                "ExpiresAt DATETIME DEFAULT datetime('now', '+7 days'))";
+            return command;
+        }
+    }
+
+    public class CreateTableURLHausFilesF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "CREATE TABLE IF NOT EXISTS FileChecks_URLhaus (" +
+                "Id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "QueryStatus TEXT," +
+                "Md5Hash TEXT," +
+                "Sha256Hash TEXT," +
+                "FileType TEXT," +
+                "FileSize TEXT," +
+                "Signature TEXT," +
+                "FirstSeen TEXT," +
+                "LastSeen TEXT," +
+                "UrlCount TEXT," +
+                "UrlhausDownload TEXT," +
+                "VirusTotal TEXT," +
+                "Imphash TEXT," +
+                "Ssdeep TEXT," +
+                "Tlsh TEXT," +
+                "Magika TEXT," +
+                "Urls TEXT," +
+                "CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP," +
+                "ExpiresAt DATETIME DEFAULT datetime('now', '+7 days'))";
+            return command;
+        }
+    }
+
+    public class CreateFileGeneralF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "CREATE TABLE IF NOT EXISTS FileGeneral(" +
+                "Id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "FileName TEXT NOT NULL," +
+                "Datetime DATETIME DEFAULT CURRENT_TIMESTAMP," +
+                "VirusTotalID INTEGER," +
+                "MetaDefenderID INTEGER," +
+                "URLHausID INTEGER)" +
+                "FOREIGN KEY(VirusTotalID) REFERENCES FileChecks_VirusTotal(Id)," +
+                "FOREIGN KEY (MetaDefenderID) REFERENCES FileChecks_MetaDefender(Id)," +
+                "FOREIGN KEY (URLHausID) REFERENCES FileChecks_URLhaus(Id)";
+            return command;
+        }
+    }
+
+    public class InsertVirusTotalFileF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "INSERT INTO FileChecks_VirusTotal (" +
+                "FileId, FileTypeName, Md5, Sha1, Sha256, Ssdeep, Tlsh," +
+                "Reputation, FileSize, FileType, FileTypeDescription, Magic," +
+                "FirstSubmissionDate, LastSubmissionDate, LastAnalysisDate, LastModificationDate," +
+                "TimesSubmitted, MaliciousCount, SuspiciousCount, UndetectedCount," +
+                "HarmlessCount, TimeoutCount, TotalVotesHarmless, TotalVotesMalicious," +
+                "Categories, Tags, ThreatNames) VALUES (" +
+                "@FileId, @FileTypeName, @Md5, @Sha1, @Sha256, @Ssdeep, @Tlsh," +
+                "@Reputation, @FileSize, @FileType, @FileTypeDescription, @Magic," +
+                "@FirstSubmissionDate, @LastSubmissionDate, @LastAnalysisDate, @LastModificationDate," +
+                "@TimesSubmitted, @MaliciousCount, @SuspiciousCount, @UndetectedCount," +
+                "@HarmlessCount, @TimeoutCount, @TotalVotesHarmless, @TotalVotesMalicious," +
+                "@Categories, @Tags, @ThreatNames) SELECT last_insert_rowid();";
+            return command;
+        }
+    }
+
+    public class InsertMetaDefenderFileF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "INSERT INTO FileChecks_MetaDefender (" +
+                "DataId, FileId, Sha256, Sha1, Status, InQueue, QueuePriority," +
+                "Sandbox, Stored, ProcessProgressPercentage, ProcessResult, ProcessBlockedReason," +
+                "ProcessProfile, ScanResultsStartTime, ScanResultsTotalTime, ScanResultsTotalAvs," +
+                "ScanResultsTotalDetectedAvs, ScanResultsProgressPercentage, ScanAllResultA," +
+                "CurrentAvResultA, FileSize, UploadTimestamp, FileInfoMd5, FileInfoFileType," +
+                "FileInfoFileTypeCategory, FileInfoFileTypeDescription, FileInfoFileTypeExtension," +
+                "FileInfoEncryptionStrength, FileInfoDisplayName, FiletypeInfoFinalVerdict," +
+                "FiletypeInfoVersion, AigcdInfoFinalVerdict, AigcdInfoResultTemplateHash," +
+                "AigcdInfoRetried, SbomInfoErrCode, SbomInfoErrDetails, RestVersion," +
+                "ProcessingRegion, ShareFile, PrivateProcessing) VALUES (" +
+                "@DataId, @FileId, @Sha256, @Sha1, @Status, @InQueue, @QueuePriority," +
+                "@Sandbox, @Stored, @ProcessProgressPercentage, @ProcessResult, @ProcessBlockedReason," +
+                "@ProcessProfile, @ScanResultsStartTime, @ScanResultsTotalTime, @ScanResultsTotalAvs," +
+                "@ScanResultsTotalDetectedAvs, @ScanResultsProgressPercentage, @ScanAllResultA," +
+                "@CurrentAvResultA, @FileSize, @UploadTimestamp, @FileInfoMd5, @FileInfoFileType," +
+                "@FileInfoFileTypeCategory, @FileInfoFileTypeDescription, @FileInfoFileTypeExtension," +
+                "@FileInfoEncryptionStrength, @FileInfoDisplayName, @FiletypeInfoFinalVerdict," +
+                "@FiletypeInfoVersion, @AigcdInfoFinalVerdict, @AigcdInfoResultTemplateHash," +
+                "@AigcdInfoRetried, @SbomInfoErrCode, @SbomInfoErrDetails, @RestVersion," +
+                "@ProcessingRegion, @ShareFile, @PrivateProcessing) SELECT last_insert_rowid();";
+            return command;
+        }
+    }
+
+    public class InsertURLHausFileF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "INSERT INTO FileChecks_URLhaus (" +
+                "QueryStatus, Md5Hash, Sha256Hash, FileType, FileSize, Signature," +
+                "FirstSeen, LastSeen, UrlCount, UrlhausDownload, VirusTotal," +
+                "Imphash, Ssdeep, Tlsh, Magika, Urls) VALUES (" +
+                "@QueryStatus, @Md5Hash, @Sha256Hash, @FileType, @FileSize, @Signature," +
+                "@FirstSeen, @LastSeen, @UrlCount, @UrlhausDownload, @VirusTotal," +
+                "@Imphash, @Ssdeep, @Tlsh, @Magika, @Urls) SELECT last_insert_rowid();";
+            return command;
+        }
+    }
+    public class InsertFileGeneral : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "INSERT INTO FileGeneral(" +
+                "Filename," +
+                "DateTime," +
+                "VirusTotalID," +
+                "MetaDefenderId," +
+                "URLHausId) VALUES(" +
+                "@F," +
+                "@D," +
+                "@V," +
+                "@M," +
+                "@U)";
+            return command;
+        }
+    }
+    public class SelectFileVF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM FileChecks_VirusTotal WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class SelectFileMF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM FileChecks_MetaDefender WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class SelectFileUF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM FileChecks_URLhaus WHERE Id = @Id";
+            return command;
+        }
+    }
+
+    public class SelectFileF : FabricCommand
+    {
+        public string CommandM()
+        {
+            const string command = "SELECT * FROM UrlChecks_URLhaus WHERE Filename = @F";
+            return command;
+        }
+    }
+
     public class FactoryClassCommands
     { 
         public FactoryClassCommands()
@@ -634,12 +889,20 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "createtablevirustotalurls" => new CreateTableVirusTotalUrlsF(),
                 "createtablemetadefenderurls" => new CreateTableMetaDefenderUrlsF(),
                 "createtableurlhausurls" => new CreateTableURLHausUrlsF(),
+                "createtablevirustotalfiles" => new CreateTableVirusTotalFilesF(),
+                "createtablemetadefenderfiles" => new CreateTableMetaDefenderFilesF(),
+                "createtableurlhausfiles" => new CreateTableURLHausFilesF(),
+                "insertvirustotalfile" => new InsertVirusTotalFileF(),
+                "insertmetadefenderfile" => new InsertMetaDefenderFileF(),
+                "inserturlhausfile" => new InsertURLHausFileF(),
+                "createfilegeneral" => new CreateFileGeneralF(),
                 "insertvirsuttotaldomain" => new InsertVirsutTotalDomainF(),
                 "insertmetadefenderdomain" => new InsertMetaDefenderDomainF(),
                 "inserturlhausdomain" => new InsertURLHausDomainF(),
                 "insertvirustotalurl" => new InsertVirusTotalUrlF(),
                 "insertmetadefenderurl" => new InsertMetaDefenderUrlF(),
                 "inserturlhausurl" => new InsertURLHausUrlF(),
+                "insertfilegeneral" => new InsertFileGeneral(),
                 "createdomaingeneral" => new CrateDomainGeneralF(),
                 "insertdomaingeneral" => new InsertDomainGeneralF(),
                 "createurlgeneral" => new CreateTableUrlGeneralF(),
@@ -652,10 +915,14 @@ namespace Threat_detector.DataBase.CreateTables.FabricCommand
                 "createmain" => new CreateMainF(),
                 "insertmain" => new InsertMainF(),
                 "containsurl" => new ContainsURLF(),
+                "selectfiles" => new SelectFileF(),
                 "selecturls" => new SelectURLsF(),
                 "selecturlv" => new SelectURLVF(),
                 "selecturlm" => new SelectURLMF(),
                 "selecturlu" => new SelectURLUF(),
+                "selectfilev" => new SelectFileVF(),
+                "selectfilem" => new SelectFileMF(),
+                "selectfileu" => new SelectFileUF(),
                 _ => throw new InvalidOperationException($"Неизвестный нейминг команды: {command}")
             };
         }

@@ -37,7 +37,7 @@ namespace Threat_detector.DataBase.SelectRequest.SelectURLs
                 if (id == null || id <= 0)
                     return new ParsedVirusTotalUrlData();
 
-                connection = await _poolSQlite.ConnectionOpen();
+                connection = await _poolSQlite.ConnectionOpen().ConfigureAwait(false);
 
                 string command = _factoryClassCommands.FabricMethod(_commandSQLite).ToString();
 
